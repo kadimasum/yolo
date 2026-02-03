@@ -1,0 +1,30 @@
+---
+# App
+app_directory: "/opt/yolo"
+github_repo: "https://github.com/rmwangi3/yolo.git"
+github_branch: "master"
+
+# MongoDB
+mongodb_version: "5.0"
+mongodb_container_name: "mongo"
+mongodb_port: 27017
+mongodb_volume: "mongo-data"
+mongodb_uri: "mongodb://mongo:27017/yolomy"
+
+# Backend
+backend_container_name: "backend"
+backend_port: 5000
+backend_image: "rmwangi3/yolo-backend:1.0.0"
+backend_context: "{{ app_directory }}/backend"
+
+# Client
+client_container_name: "client"
+client_port: 3000
+client_image: "rmwangi3/yolo-client:1.0.0"
+client_context: "{{ app_directory }}/client"
+
+# Network
+docker_network_name: "yolo-network"
+
+# Paths
+image_upload_path: "{{ app_directory }}/backend/public/images"

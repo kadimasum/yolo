@@ -1,0 +1,40 @@
+---
+- name: Build backend image
+  docker_image:
+    name: "{{ backend_image }}"
+    build:
+      path: "{{ backend_context }}"
+    source: build
+    force_source: yes
+
+- name: Stop existing backend container
+  docker_container:
+    name: "{{ backend_container_name }}"
+    state: absent
+  ignore_errors: yes
+
+- name: Start backend container
+  docker_container:
+    name: "{{ backend_container_name }}"
+    image: "{{ backend_image }}"
+    state: started
+    restart_policy: unless-stopped
+    networks:
+      - name: "{{ docker_network_name }}"
+    ports:
+      - "{{ backend_port }}:{{ backend_port }}"
+    env:
+      MONGODB_URI: "{{ mongodb_uri }}"
+      PORT: "{{ backend_port | string }}"
+    volumes:
+      - "{{ image_upload_path }}:/usr/src/app/public/images"
+  tags:
+    - backend-deploy
+
+- name: Wait for backend to be ready
+  wait_for:
+    port: "{{ backend_port }}"
+    delay: 10
+    timeout: 60
+  tags:
+    - backend-wait

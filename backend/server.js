@@ -3,27 +3,22 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const multer = require('multer');
 const upload = multer();
+require('dotenv').config();
+const path = require('path');
 
 const productRoute = require('./routes/api/productRoute');
 
 // Connecting to the Database
-let mongodb_url = 'mongodb://localhost/';
-let dbName = 'yolomy';
+const DEFAULT_LOCAL_MONGO = 'mongodb://localhost:27017/yolomy'
 
-// define a url to connect to the database
-const MONGODB_URI = process.env.MONGODB_URI || mongodb_url + dbName
-mongoose.connect(MONGODB_URI,{useNewUrlParser: true, useUnifiedTopology: true  } )
-let db = mongoose.connection;
+const MONGODB_URI = process.env.MONGODB_URI || DEFAULT_LOCAL_MONGO
 
-// Check Connection
-db.once('open', ()=>{
-    console.log('Database connected successfully')
-})
-
-// Check for DB Errors
-db.on('error', (error)=>{
-    console.log(error);
-})
+mongoose.connect(MONGODB_URI)
+    .then(() => console.log('Database connected successfully'))
+    .catch((error) => {
+        console.error('Database connection error:', error)
+        process.exit(1)
+    })
 
 // Initializing express
 const app = express()
@@ -36,6 +31,9 @@ app.use(upload.array());
 
 // Cors 
 app.use(cors());
+
+// Serve uploaded images statically from /images
+app.use('/images', express.static(path.join(__dirname, 'public', 'images')));
 
 // Use Route
 app.use('/api/products', productRoute)

@@ -1,0 +1,50 @@
+---
+- name: Create Docker network
+  docker_network:
+    name: "{{ docker_network_name }}"
+    state: present
+
+- name: Create MongoDB volume
+  docker_volume:
+    name: "{{ mongodb_volume }}"
+    state: present
+
+- name: Pull MongoDB image
+  docker_image:
+    name: "mongo:{{ mongodb_version }}"
+    source: pull
+
+- name: Run MongoDB container
+  docker_container:
+    name: "{{ mongodb_container_name }}"
+    image: "mongo:{{ mongodb_version }}"
+    state: started
+    restart_policy: unless-stopped
+    networks:
+      - name: "{{ docker_network_name }}"
+    volumes:
+      - "{{ mongodb_volume }}:/data/db"
+  tags:
+    - mongodb-container
+
+- name: Wait for MongoDB to be ready
+  wait_for:
+    timeout: 30
+  tags:
+    - mongodb-wait
+
+- name: Verify MongoDB container is running
+  docker_container_info:
+    name: "{{ mongodb_container_name }}"
+  register: mongodb_info
+  tags:
+    - mongodb-verify
+
+- name: Display MongoDB status
+  debug:
+    msg:
+      - "MongoDB container: {{ mongodb_container_name }}"
+      - "Status: {{ mongodb_info.container.State.Status }}"
+      - "Running: {{ mongodb_info.container.State.Running }}"
+  tags:
+    - mongodb-info
